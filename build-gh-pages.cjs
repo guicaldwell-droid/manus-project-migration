@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { spawnSync } = require('child_process');
 
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
@@ -33,123 +34,38 @@ const cssHash = crypto.createHash('sha256').update(cssContent).digest('hex').sli
 const cssFileName = `padrinhos-${cssHash}.css`;
 fs.writeFileSync(path.join(outDir, cssFileName), cssContent);
 
-const scriptContent = `
-(function() {
-  var TOTAL_FRAMES = 80;
-  var PLAYBACK_DURATION_MS = 1600;
-  var canvas = document.getElementById("burger-canvas");
-  var scrollWrapper = document.getElementById("hero-scroll-wrapper");
-  if (!canvas || !scrollWrapper) return;
-  var context = canvas.getContext("2d", { alpha: false });
-  if (!context) return;
+// Compile the same controller imported by the app; do not keep a second handwritten copy here.
+const localTsc = path.resolve('node_modules/.bin/tsc');
+const tscCommand = fs.existsSync(localTsc) ? localTsc : 'tsc';
+const compile = spawnSync(
+  tscCommand,
+  [
+    path.resolve('src/padrinhos/burger-scrub.ts'),
+    '--target', 'ES2020',
+    '--module', 'ES2020',
+    '--lib', 'DOM,ES2020',
+    '--rootDir', path.resolve('src/padrinhos'),
+    '--skipLibCheck',
+    '--noEmitOnError',
+    '--removeComments',
+    '--outDir', outDir,
+  ],
+  { stdio: 'inherit' },
+);
+if (compile.error) throw compile.error;
+if (compile.status !== 0) {
+  throw new Error(`TypeScript compilation failed with exit code ${compile.status ?? 'unknown'}`);
+}
 
-  var prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var isMobile = window.matchMedia("(max-width: 760px)").matches;
-  var framePrefix = canvas.dataset.framePrefix || "./hero-frames/frames/padrinhos_";
-  var images = new Array(TOTAL_FRAMES);
-  var states = new Uint8Array(TOTAL_FRAMES);
-  var settledFrames = 0;
-  var targetFrame = 0;
-  var drawnFrame = -1;
-  var animationFrameId = 0;
-  var isCleanedUp = false;
-  var mobilePlaybackStarted = false;
-  var FIRST_ADJUSTED_FRAME_INDEX = 53;
-  var TOP_CLEARANCE_PX = 5;
-  var INTERMEDIATE_TOP_OFFSETS = [6, 9, 15, 17, 22];
-
-  function getFrameTopOffset(index) {
-    if (index < FIRST_ADJUSTED_FRAME_INDEX) return 1;
-    return INTERMEDIATE_TOP_OFFSETS[index - FIRST_ADJUSTED_FRAME_INDEX] || TOP_CLEARANCE_PX;
-  }
-
-  function drawFrame(index) {
-    var image = images[index];
-    if (!image || states[index] !== 2 || isCleanedUp) return false;
-    if (drawnFrame !== index) {
-      context.fillStyle = "#ed72a8";
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.drawImage(image, 0, getFrameTopOffset(index));
-      drawnFrame = index;
-    }
-    return true;
-  }
-
-  function startMobilePlayback() {
-    if (mobilePlaybackStarted || isCleanedUp || prefersReducedMotion) return;
-    mobilePlaybackStarted = true;
-    var startedAt = 0;
-    function tick(now) {
-      if (isCleanedUp) return;
-      if (!startedAt) startedAt = now;
-      var progress = Math.min(1, (now - startedAt) / PLAYBACK_DURATION_MS);
-      showFrame(Math.round(progress * (TOTAL_FRAMES - 1)));
-      if (progress < 1) animationFrameId = requestAnimationFrame(tick);
-    }
-    animationFrameId = requestAnimationFrame(tick);
-  }
-
-  function loadFrame(index) {
-    if (states[index] !== 0) return images[index];
-    states[index] = 1;
-    var image = new Image();
-    image.decoding = "async";
-    images[index] = image;
-    image.onload = function() {
-      states[index] = 2;
-      settledFrames += 1;
-      if (targetFrame === index || drawnFrame === -1) drawFrame(index);
-      if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES) startMobilePlayback();
-    };
-    image.onerror = function() {
-      states[index] = 3;
-      settledFrames += 1;
-      if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES) startMobilePlayback();
-    };
-    var paddedIndex = String(index + 1).padStart(4, "0");
-    image.src = framePrefix + paddedIndex + ".webp";
-    return image;
-  }
-
-  function showFrame(requestedIndex) {
-    targetFrame = Math.max(0, Math.min(TOTAL_FRAMES - 1, requestedIndex));
-    var target = loadFrame(targetFrame);
-    if (target && states[targetFrame] === 2) {
-      drawFrame(targetFrame);
-      return;
-    }
-    for (var offset = 1; offset < TOTAL_FRAMES; offset += 1) {
-      var before = targetFrame - offset;
-      var after = targetFrame + offset;
-      if (before >= 0 && states[before] === 2 && drawFrame(before)) return;
-      if (after < TOTAL_FRAMES && states[after] === 2 && drawFrame(after)) return;
-    }
-  }
-
-  loadFrame(0);
-  if (prefersReducedMotion) return;
-  for (var index = 1; index < TOTAL_FRAMES; index += 1) loadFrame(index);
-
-  if (isMobile) return;
-
-  function updateFromScroll() {
-    animationFrameId = 0;
-    if (isCleanedUp) return;
-    var rect = scrollWrapper.getBoundingClientRect();
-    var scrollDistance = rect.height - window.innerHeight;
-    var progress = scrollDistance <= 0 ? 0 : Math.max(0, Math.min(1, -rect.top / scrollDistance));
-    showFrame(Math.round(progress * (TOTAL_FRAMES - 1)));
-  }
-
-  function onScroll() {
-    if (!animationFrameId) animationFrameId = requestAnimationFrame(updateFromScroll);
-  }
-
-  window.addEventListener("scroll", onScroll, { passive: true });
-  window.addEventListener("resize", onScroll, { passive: true });
-  onScroll();
-})();
-`;
+const compiledControllerPath = path.join(outDir, 'burger-scrub.js');
+if (!fs.existsSync(compiledControllerPath)) {
+  throw new Error(`Expected compiled controller at ${compiledControllerPath}`);
+}
+const controllerScript = `${fs.readFileSync(compiledControllerPath, 'utf8')}\nstartBurgerScrub();\n`;
+const scriptHash = crypto.createHash('sha256').update(controllerScript).digest('hex').slice(0, 8);
+const scriptFileName = `burger-scrub-${scriptHash}.js`;
+fs.writeFileSync(path.join(outDir, scriptFileName), controllerScript);
+fs.rmSync(compiledControllerPath);
 
 const fullHtml = `<!DOCTYPE html>
 <html lang="pt-BR">
@@ -167,15 +83,14 @@ const fullHtml = `<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;600;700;800&display=swap" />
   <link rel="stylesheet" href="./${cssFileName}" />
+  <link rel="modulepreload" href="./${scriptFileName}" />
 </head>
 <body>
 ${bodyHtml}
-<script>
-${scriptContent}
-</script>
+<script type="module" src="./${scriptFileName}"></script>
 </body>
 </html>`;
 
 fs.writeFileSync(path.join(outDir, 'index.html'), fullHtml);
 fs.writeFileSync(path.join(outDir, '.nojekyll'), '');
-console.log('Build static gh-pages completed.');
+console.log(`Build static gh-pages completed with ${scriptFileName}.`);

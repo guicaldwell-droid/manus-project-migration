@@ -30,6 +30,8 @@ export function startBurgerScrub(): () => void {
   let animationFrameId = 0;
   let isCleanedUp = false;
   let mobilePlaybackStarted = false;
+  let mobilePlaybackRequested = false;
+  let mobileTapCount = 0;
 
   const drawFrame = (index: number) => {
     const image = images[index];
@@ -45,7 +47,7 @@ export function startBurgerScrub(): () => void {
   };
 
   const startMobilePlayback = () => {
-    if (mobilePlaybackStarted || isCleanedUp || prefersReducedMotion) return;
+    if (!mobilePlaybackRequested || mobilePlaybackStarted || isCleanedUp || prefersReducedMotion) return;
     mobilePlaybackStarted = true;
     let startedAt = 0;
 
@@ -60,6 +62,18 @@ export function startBurgerScrub(): () => void {
     animationFrameId = requestAnimationFrame(tick);
   };
 
+  const maybeStartMobilePlayback = () => {
+    if (mobilePlaybackRequested && settledFrames === TOTAL_FRAMES) startMobilePlayback();
+  };
+
+  const onMobileTap = () => {
+    mobileTapCount += 1;
+    if (mobileTapCount < 2) return;
+    mobilePlaybackRequested = true;
+    window.removeEventListener("click", onMobileTap, true);
+    maybeStartMobilePlayback();
+  };
+
   const loadFrame = (index: number) => {
     if (states[index] !== 0) return images[index];
     states[index] = 1;
@@ -71,13 +85,13 @@ export function startBurgerScrub(): () => void {
       settledFrames += 1;
       if (targetFrame === index || drawnFrame === -1) drawFrame(index);
       if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES)
-        startMobilePlayback();
+        maybeStartMobilePlayback();
     };
     image.onerror = () => {
       states[index] = 3;
       settledFrames += 1;
       if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES)
-        startMobilePlayback();
+        maybeStartMobilePlayback();
     };
     const paddedIndex = String(index + 1).padStart(4, "0");
     image.src = `${framePrefix}${paddedIndex}.webp`;
@@ -111,9 +125,11 @@ export function startBurgerScrub(): () => void {
   for (let index = 1; index < TOTAL_FRAMES; index += 1) loadFrame(index);
 
   if (isMobile) {
+    window.addEventListener("click", onMobileTap, true);
     return () => {
       isCleanedUp = true;
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("click", onMobileTap, true);
     };
   }
 
