@@ -3,7 +3,7 @@
 const TOTAL_FRAMES = 80;
 const PLAYBACK_DURATION_MS = 1600;
 const FIRST_ADJUSTED_FRAME_INDEX = 53;
-const TOP_CLEARANCE_PX = 25;
+const TOP_CLEARANCE_PX = 5;
 const INTERMEDIATE_TOP_OFFSETS = [6, 9, 15, 17, 22] as const;
 
 const getFrameTopOffset = (index: number) => {
@@ -35,7 +35,7 @@ export function startBurgerScrub(): () => void {
     const image = images[index];
     if (!image || states[index] !== 2 || isCleanedUp) return false;
     if (drawnFrame !== index) {
-      // Keep the existing 1 px offset, then reserve 25 px above the bun without rescaling.
+      // Frames 59–80 include a 20 px image inset; this offset preserves their displayed position.
       context.fillStyle = "#ed72a8";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, getFrameTopOffset(index));

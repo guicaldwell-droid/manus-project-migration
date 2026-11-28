@@ -55,7 +55,7 @@ const scriptContent = `
   var isCleanedUp = false;
   var mobilePlaybackStarted = false;
   var FIRST_ADJUSTED_FRAME_INDEX = 53;
-  var TOP_CLEARANCE_PX = 25;
+  var TOP_CLEARANCE_PX = 5;
   var INTERMEDIATE_TOP_OFFSETS = [6, 9, 15, 17, 22];
 
   function getFrameTopOffset(index) {
