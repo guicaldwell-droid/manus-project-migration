@@ -79,7 +79,7 @@
   .ingredient-callouts__line {
     fill: none;
     stroke: var(--ink);
-    stroke-width: 3;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
@@ -119,9 +119,9 @@
   }
 
   .ingredient-callouts__label {
-    font-size: 18px;
+    font-size: 13px;
     font-weight: 800;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.04em;
   }
 
   .ingredient-callouts__secondary {
