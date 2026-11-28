@@ -115,6 +115,43 @@ export function startBurgerScrub(): () => void {
     }
   };
 
+  const clampProgress = (value: number) => Math.max(0, Math.min(1, value));
+  const desktopCalloutItems = Array.from(
+    document.querySelectorAll<SVGGElement>(".ingredient-callouts__item"),
+  );
+  const desktopSideText = document.querySelector(".hero-side") as HTMLElement | null;
+
+  const updateDesktopCallouts = (scrollOffset: number, scrollDistance: number) => {
+    const burgerScrollDistance = Math.max(1, window.innerHeight);
+    const phraseFadeStart = burgerScrollDistance * 0.92;
+    const phraseFadeProgress = clampProgress(
+      (scrollOffset - phraseFadeStart) / (burgerScrollDistance - phraseFadeStart),
+    );
+    if (desktopSideText) {
+      desktopSideText.style.opacity = String(1 - phraseFadeProgress);
+      desktopSideText.style.visibility = phraseFadeProgress >= 1 ? "hidden" : "visible";
+    }
+
+    const calloutDistance = Math.max(1, scrollDistance - burgerScrollDistance);
+    const calloutProgress = clampProgress((scrollOffset - burgerScrollDistance) / calloutDistance);
+    const revealedItems = calloutProgress * desktopCalloutItems.length;
+
+    desktopCalloutItems.forEach((item, index) => {
+      const itemProgress = clampProgress(revealedItems - index);
+      const line = item.querySelector<SVGPathElement>(".ingredient-callouts__line");
+      const target = item.querySelector<SVGCircleElement>(".ingredient-callouts__target");
+      const endpoint = item.querySelector<SVGCircleElement>(".ingredient-callouts__endpoint");
+      const label = item.querySelector<SVGTextElement>(".ingredient-callouts__label");
+      const secondary = item.querySelector<SVGTextElement>(".ingredient-callouts__secondary");
+
+      if (line) line.style.strokeDashoffset = String(1 - itemProgress);
+      if (target) target.style.opacity = String(clampProgress(itemProgress * 4));
+      if (endpoint) endpoint.style.opacity = String(clampProgress((itemProgress - 0.8) * 5));
+      if (label) label.style.opacity = String(clampProgress((itemProgress - 0.55) / 0.45));
+      if (secondary) secondary.style.opacity = String(clampProgress((itemProgress - 0.55) / 0.45));
+    });
+  };
+
   loadFrame(0);
   if (prefersReducedMotion) {
     return () => {
@@ -143,9 +180,11 @@ export function startBurgerScrub(): () => void {
     animationFrameId = 0;
     if (isCleanedUp) return;
     const rect = scrollWrapper.getBoundingClientRect();
-    const scrollDistance = rect.height - window.innerHeight;
-    const progress = scrollDistance <= 0 ? 0 : Math.max(0, Math.min(1, -rect.top / scrollDistance));
-    showFrame(Math.round(progress * (TOTAL_FRAMES - 1)));
+    const scrollDistance = Math.max(0, rect.height - window.innerHeight);
+    const scrollOffset = -rect.top;
+    const burgerProgress = clampProgress(scrollOffset / Math.max(1, window.innerHeight));
+    showFrame(Math.round(burgerProgress * (TOTAL_FRAMES - 1)));
+    updateDesktopCallouts(scrollOffset, scrollDistance);
   };
 
   const onScroll = () => {
