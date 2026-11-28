@@ -72,6 +72,10 @@ const fullHtml = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+    window.addEventListener("pageshow", () => window.scrollTo(0, 0), { once: true });
+  </script>
   <title>Padrinhos — Smash com crosta e personalidade</title>
   <meta name="description" content="Padrinhos Smash Original — smash com crosta e personalidade em Brasília." />
   <meta property="og:title" content="Padrinhos — Smash com crosta e personalidade" />

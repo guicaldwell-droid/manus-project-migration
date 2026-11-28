@@ -50,6 +50,7 @@ export function startBurgerScrub(): () => void {
   const startMobilePlayback = () => {
     if (!mobilePlaybackRequested || mobilePlaybackStarted || isCleanedUp || prefersReducedMotion) return;
     mobilePlaybackStarted = true;
+    burgerVisual?.classList.add("has-mobile-playback-requested");
     let startedAt = 0;
 
     const tick = (now: number) => {
@@ -134,6 +135,7 @@ export function startBurgerScrub(): () => void {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
       window.removeEventListener("pointerdown", onFirstMobileTouch, true);
       burgerVisual?.classList.remove("has-layer-callouts");
+      burgerVisual?.classList.remove("has-mobile-playback-requested");
     };
   }
 

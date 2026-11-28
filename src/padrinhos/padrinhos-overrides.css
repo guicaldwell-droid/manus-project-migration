@@ -83,7 +83,11 @@
   }
 
   .hero-note-mobile {
-    display: block;
+    display: none;
+  }
+
+  .hero-side {
+    display: none;
   }
 
   .ingredient-callouts {
@@ -178,5 +182,20 @@
     text-align: center;
     font: 13px/1.2 var(--display);
     letter-spacing: 0.04em;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 240ms ease, transform 240ms ease;
+  }
+
+  .hero-burger.has-mobile-playback-requested + .hero-burger-caption {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-burger-caption {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
