@@ -124,7 +124,7 @@
   }
 
   .hero .eyebrow {
-    margin-top: 4px;
+    margin-top: clamp(36px, 8svh, 64px);
   }
 
   .hero h1 {
