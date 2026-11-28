@@ -15,7 +15,6 @@ export function startBurgerScrub(): () => void {
   const canvas = document.getElementById("burger-canvas") as HTMLCanvasElement | null;
   const scrollWrapper = document.getElementById("hero-scroll-wrapper");
   if (!canvas || !scrollWrapper) return () => {};
-  const burgerVisual = canvas.closest<HTMLElement>(".hero-burger");
 
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return () => {};
@@ -41,7 +40,6 @@ export function startBurgerScrub(): () => void {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, getFrameTopOffset(index));
       drawnFrame = index;
-      burgerVisual?.classList.toggle("has-layer-callouts", index === TOTAL_FRAMES - 1);
     }
     return true;
   };
