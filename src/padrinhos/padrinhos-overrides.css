@@ -43,12 +43,33 @@
   .hero {
     grid-template-columns: 1fr;
     overflow: visible;
+    padding: 0 7vw 16px;
+  }
+
+  .hero .eyebrow {
+    margin-top: 4px;
+  }
+
+  .hero h1 {
+    margin: 12px 0 20px;
+  }
+
+  .hero .button {
+    margin-top: 5px;
+    padding: 11px 16px;
+    font-size: 11px;
+  }
+
+  .hero-note {
+    margin-top: 8px;
+    margin-bottom: 0;
   }
 
   .hero-burger {
     width: calc(100% + 16vw);
     height: 45vh;
     margin-left: -8vw;
+    margin-top: 0;
   }
 
   .hero-burger canvas {
@@ -78,7 +99,7 @@
 
   .ingredient-callouts__line {
     fill: none;
-    stroke: var(--ink);
+    stroke: #000;
     stroke-width: 2;
     stroke-linecap: round;
     stroke-dasharray: 1;
@@ -97,22 +118,20 @@
   }
 
   .ingredient-callouts__target {
-    fill: var(--paper);
-    stroke: var(--ink);
-    stroke-width: 2;
+    fill: #000;
+    stroke: none;
   }
 
   .ingredient-callouts__endpoint {
-    fill: var(--ink);
+    fill: #000;
     transition-delay: calc(var(--enter-delay) + 220ms);
   }
 
   .ingredient-callouts__label,
   .ingredient-callouts__secondary {
-    fill: var(--ink);
-    stroke: var(--paper);
-    stroke-width: 5px;
-    stroke-linejoin: round;
+    fill: #000;
+    stroke: none;
+    stroke-width: 0;
     paint-order: stroke fill;
     font-family: "DM Sans", sans-serif;
     transition-delay: calc(var(--enter-delay) + 240ms);
@@ -155,7 +174,7 @@
   .hero-burger-caption {
     display: block;
     margin: -0.2rem 0 0;
-    color: var(--paper);
+    color: #000;
     text-align: center;
     font: 13px/1.2 var(--display);
     letter-spacing: 0.04em;
