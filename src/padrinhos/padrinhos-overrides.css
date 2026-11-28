@@ -31,7 +31,8 @@
 
 @media (max-width: 760px) {
   .hero {
-    overflow: hidden;
+    grid-template-columns: 1fr;
+    overflow: visible;
   }
 
   .hero-burger {
