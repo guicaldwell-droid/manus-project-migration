@@ -29,10 +29,6 @@
   background: transparent;
 }
 
-.hero-note-mobile {
-  display: none;
-}
-
 @media (max-width: 760px) {
   .hero {
     grid-template-columns: 1fr;
@@ -49,13 +45,5 @@
     width: 100%;
     height: 100%;
     max-height: none;
-  }
-
-  .hero-note-desktop {
-    display: none;
-  }
-
-  .hero-note-mobile {
-    display: block;
   }
 }
