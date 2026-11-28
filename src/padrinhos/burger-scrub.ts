@@ -15,13 +15,14 @@ export function startBurgerScrub(): () => void {
   const canvas = document.getElementById("burger-canvas") as HTMLCanvasElement | null;
   const scrollWrapper = document.getElementById("hero-scroll-wrapper");
   if (!canvas || !scrollWrapper) return () => {};
+  const burgerVisual = canvas.closest<HTMLElement>(".hero-burger");
 
   const context = canvas.getContext("2d", { alpha: false });
   if (!context) return () => {};
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const isMobile = window.matchMedia("(max-width: 760px)").matches;
-  const framePrefix = canvas.dataset.framePrefix || "/hero-frames/frames/padrinhos_";
+  const framePrefix = canvas.dataset["framePrefix"] || "/hero-frames/frames/padrinhos_";
   const images: (HTMLImageElement | undefined)[] = new Array(TOTAL_FRAMES);
   const states = new Uint8Array(TOTAL_FRAMES); // 0 idle, 1 loading, 2 ready, 3 failed
   let settledFrames = 0;
@@ -40,6 +41,7 @@ export function startBurgerScrub(): () => void {
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, getFrameTopOffset(index));
       drawnFrame = index;
+      burgerVisual?.classList.toggle("has-layer-callouts", index === TOTAL_FRAMES - 1);
     }
     return true;
   };
@@ -70,12 +72,14 @@ export function startBurgerScrub(): () => void {
       states[index] = 2;
       settledFrames += 1;
       if (targetFrame === index || drawnFrame === -1) drawFrame(index);
-      if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES) startMobilePlayback();
+      if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES)
+        startMobilePlayback();
     };
     image.onerror = () => {
       states[index] = 3;
       settledFrames += 1;
-      if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES) startMobilePlayback();
+      if (isMobile && !prefersReducedMotion && settledFrames === TOTAL_FRAMES)
+        startMobilePlayback();
     };
     const paddedIndex = String(index + 1).padStart(4, "0");
     image.src = `${framePrefix}${paddedIndex}.webp`;
@@ -120,9 +124,7 @@ export function startBurgerScrub(): () => void {
     if (isCleanedUp) return;
     const rect = scrollWrapper.getBoundingClientRect();
     const scrollDistance = rect.height - window.innerHeight;
-    const progress = scrollDistance <= 0
-      ? 0
-      : Math.max(0, Math.min(1, -rect.top / scrollDistance));
+    const progress = scrollDistance <= 0 ? 0 : Math.max(0, Math.min(1, -rect.top / scrollDistance));
     showFrame(Math.round(progress * (TOTAL_FRAMES - 1)));
   };
 

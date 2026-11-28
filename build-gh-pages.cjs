@@ -40,6 +40,7 @@ const scriptContent = `
   var canvas = document.getElementById("burger-canvas");
   var scrollWrapper = document.getElementById("hero-scroll-wrapper");
   if (!canvas || !scrollWrapper) return;
+  var burgerVisual = canvas.closest(".hero-burger");
   var context = canvas.getContext("2d", { alpha: false });
   if (!context) return;
 
@@ -71,6 +72,7 @@ const scriptContent = `
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, getFrameTopOffset(index));
       drawnFrame = index;
+      if (burgerVisual) burgerVisual.classList.toggle("has-layer-callouts", index === TOTAL_FRAMES - 1);
     }
     return true;
   }
