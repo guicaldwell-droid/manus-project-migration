@@ -31,7 +31,6 @@ export function startBurgerScrub(): () => void {
   let isCleanedUp = false;
   let mobilePlaybackStarted = false;
   let mobilePlaybackRequested = false;
-  let mobileTapCount = 0;
 
   const drawFrame = (index: number) => {
     const image = images[index];
@@ -66,11 +65,9 @@ export function startBurgerScrub(): () => void {
     if (mobilePlaybackRequested && settledFrames === TOTAL_FRAMES) startMobilePlayback();
   };
 
-  const onMobileTap = () => {
-    mobileTapCount += 1;
-    if (mobileTapCount < 2) return;
+  const onFirstMobileTouch = () => {
     mobilePlaybackRequested = true;
-    window.removeEventListener("click", onMobileTap, true);
+    window.removeEventListener("pointerdown", onFirstMobileTouch, true);
     maybeStartMobilePlayback();
   };
 
@@ -125,11 +122,15 @@ export function startBurgerScrub(): () => void {
   for (let index = 1; index < TOTAL_FRAMES; index += 1) loadFrame(index);
 
   if (isMobile) {
-    window.addEventListener("click", onMobileTap, true);
+    window.addEventListener("pointerdown", onFirstMobileTouch, {
+      once: true,
+      passive: true,
+      capture: true,
+    });
     return () => {
       isCleanedUp = true;
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      window.removeEventListener("click", onMobileTap, true);
+      window.removeEventListener("pointerdown", onFirstMobileTouch, true);
     };
   }
 
