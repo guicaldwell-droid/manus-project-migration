@@ -108,23 +108,6 @@ function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang="pt-BR">
       <head>
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `(() => {
-              const navigation = performance.getEntriesByType("navigation")[0];
-              if (navigation?.type !== "reload") return;
-              history.scrollRestoration = "manual";
-              try {
-                const storageKey = "tsr-scroll-restoration-v1_3";
-                const positions = JSON.parse(sessionStorage.getItem(storageKey) || "{}");
-                const locationKey = history.state?.__TSR_key || location.href;
-                delete positions[locationKey];
-                sessionStorage.setItem(storageKey, JSON.stringify(positions));
-              } catch {}
-              window.scrollTo(0, 0);
-            })();`,
-          }}
-        />
         <HeadContent />
       </head>
       <body>
@@ -137,6 +120,14 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming;
+
+    if (navigation?.type === "reload") {
+      window.scrollTo(0, 0);
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
